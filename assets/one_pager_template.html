@@ -1,0 +1,168 @@
+# A4 一页纸速记模板
+
+## 使用说明
+此模板定义 A4 一页纸的 HTML 输出格式，可直接打印。
+实际生成时，由 `generate_outputs.py` 填充具体内容。
+
+## HTML 模板结构
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: A4; margin: 10mm; }
+  @media print { body { width: 190mm; } }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 9pt;
+    line-height: 1.5;
+    color: #333;
+    max-width: 190mm;
+    margin: 10mm auto;
+  }
+  .header {
+    text-align: center;
+    padding: 8px;
+    border-bottom: 3px solid #d32f2f;
+    margin-bottom: 8px;
+  }
+  .header h1 { font-size: 14pt; color: #d32f2f; }
+  .header .subtitle { font-size: 8pt; color: #666; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .section {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 6px;
+    break-inside: avoid;
+  }
+  .section.full { grid-column: 1 / -1; }
+  .section h2 {
+    font-size: 10pt;
+    color: #1565c0;
+    border-bottom: 2px solid #1565c0;
+    padding-bottom: 2px;
+    margin-bottom: 4px;
+  }
+  .section h3 { font-size: 9pt; margin: 4px 0 2px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8pt;
+  }
+  table th, table td {
+    border: 1px solid #e0e0e0;
+    padding: 2px 4px;
+    text-align: left;
+  }
+  table th { background: #f5f5f5; font-weight: 600; }
+  .highlight { color: #d32f2f; font-weight: 700; }
+  .mnemonic {
+    background: #fff3e0;
+    border-left: 4px solid #ff9800;
+    padding: 6px;
+    font-size: 9pt;
+  }
+  .footer {
+    text-align: center;
+    font-size: 7pt;
+    color: #999;
+    margin-top: 8px;
+    padding-top: 4px;
+    border-top: 1px solid #eee;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>{{TITLE}}</h1>
+  <div class="subtitle">A4 一页纸速记 · {{DATE}} · {{KP_COUNT}} 个知识点</div>
+</div>
+
+<div class="grid">
+
+  <!-- 区域 ①: 一句话总纲 -->
+  <div class="section full">
+    <h2>① 总纲</h2>
+    <p>{{ONE_LINE_SUMMARY}}</p>
+  </div>
+
+  <!-- 区域 ②: 核心概念树 -->
+  <div class="section">
+    <h2>② 核心概念</h2>
+    <table>
+      <tr><th>领域</th><th>知识点</th><th>关键数值</th></tr>
+      {{CORE_CONCEPTS}}
+    </table>
+  </div>
+
+  <!-- 区域 ③: 时间轴 -->
+  <div class="section">
+    <h2>③ 关键时间轴</h2>
+    {{TIMELINE}}
+  </div>
+
+  <!-- 区域 ④: 对比表 -->
+  <div class="section">
+    <h2>④ 关键对比</h2>
+    <table>
+      <tr><th>A</th><th>B</th><th>区别</th></tr>
+      {{CONTRAST_TABLE}}
+    </table>
+  </div>
+
+  <!-- 区域 ⑤: 数据节点 -->
+  <div class="section">
+    <h2>⑤ 数据速查</h2>
+    {{DATA_NODES}}
+  </div>
+
+  <!-- 区域 ⑥: 口诀与易错 -->
+  <div class="section full">
+    <h2>⑥ 速记口诀 & 高频易错</h2>
+    <div class="mnemonic">{{MNEMONIC}}</div>
+    <table style="margin-top:4px">
+      <tr><th>易错点</th><th>正确理解</th></tr>
+      {{PITFALLS}}
+    </table>
+  </div>
+
+</div>
+
+<div class="footer">
+  生成时间: {{DATE}} | 基于自动知识提取 · 建议配合原文核验
+</div>
+
+</body>
+</html>
+```
+
+## 模板变量说明
+
+| 变量 | 说明 |
+|------|------|
+| `{{TITLE}}` | 题库名称或主题 |
+| `{{DATE}}` | 生成日期 |
+| `{{KP_COUNT}}` | 知识点总数 |
+| `{{ONE_LINE_SUMMARY}}` | 一句话总结 |
+| `{{CORE_CONCEPTS}}` | 核心概念表格行 |
+| `{{TIMELINE}}` | 时间轴条目 |
+| `{{CONTRAST_TABLE}}` | 对比表格行 |
+| `{{DATA_NODES}}` | 关键数据列表 |
+| `{{MNEMONIC}}` | 速记口诀 |
+| `{{PITFALLS}}` | 易错点表格行 |
+
+## 生成规范
+
+1. A4 单页呈现，字号 >= 9pt
+2. 必背内容优先，空间不足时省略"补充"级
+3. 关键数字加粗或用红色
+4. 口诀区用醒目背景色
+5. 打印时自动隐藏非打印元素
